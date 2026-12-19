@@ -17,8 +17,6 @@ Static landing page for the **gandhi.biz** domain, owned by Gandhi Family. Featu
 - **Dynamic quotes** — Fetches a random quote on each visit with a crossfade transition, falls back gracefully
 - **Responsive** — Adapts layout and typography across mobile (375px), tablet (768px), and desktop
 - **Reduced motion** — Respects `prefers-reduced-motion` by disabling all animations and transitions
-- **Security headers** — Nginx configured with CSP, X-Frame-Options, X-Content-Type-Options, and Referrer-Policy
-- **Static asset caching** — 1-year cache for CSS/JS/images with `no-transform`
 
 ## Tech Stack
 
@@ -26,79 +24,36 @@ Static landing page for the **gandhi.biz** domain, owned by Gandhi Family. Featu
 |-------------|-----------------------------------------------------|
 | Frontend    | HTML5, CSS3 (Custom Properties), Vanilla JavaScript |
 | Fonts       | [Inter](https://fonts.google.com/specimen/Inter) via Google Fonts |
-| Web Server  | Nginx with gzip, security headers, static caching   |
-| Tunnel      | Cloudflare Tunnel (`cloudflared`)                   |
-| Ops         | Docker Compose, Kubernetes (Flux CD)                |
+| Hosting     | GitHub Pages (`main` → `/docs`) behind Cloudflare  |
 
 ## Project Structure
 
 ```
 .
-├── docs/                    # Static assets served by Nginx
+├── docs/                    # Published by GitHub Pages
+│   ├── CNAME                # Custom domain
 │   ├── favicon.svg          # Custom "G" logo SVG
 │   ├── index.html           # Main HTML page
 │   └── style.css            # Design tokens + all styles
-├── k8s/                     # Kubernetes manifests
-│   ├── _namespace.yaml      # cloudflare-tunnel namespace
-│   ├── deployment.yaml      # Cloudflare Tunnel pod
-│   ├── secrets.yaml         # Tunnel token secret
-│   ├── flux-crds.yaml       # Flux CD CRDs (v2.7.5)
-│   └── cluster-admin.yaml   # RBAC for cluster admin
-├── docker-compose.yaml      # Docker Compose stack (Nginx + cloudflared)
-├── nginx.conf               # Nginx configuration
 ├── .editorconfig            # Editor settings
-└── .env                     # TUNNEL_TOKEN environment variable
+├── LICENSE
+└── README.md
 ```
 
-## Getting Started
+## Local Development
 
-### Prerequisites
-
-- [Docker](https://docs.docker.com/get-docker/) and Docker Compose
-- A Cloudflare Tunnel token (set in `.env` as `TUNNEL_TOKEN`)
-
-### Local Development
-
-Serve the static files directly for quick iteration:
+There is no build step. Serve the static files directly:
 
 ```bash
 python3 -m http.server 8080 --directory docs
-# or
-npx serve docs
 ```
 
 Open `http://localhost:8080` in your browser.
 
-### Docker Compose
+## Deployment
 
-```bash
-# Set your Cloudflare Tunnel token
-echo "TUNNEL_TOKEN=your-token-here" > .env
-
-# Start the stack
-docker compose up -d
-
-# Check health
-docker compose ps
-```
-
-The page is served at `http://localhost:8080` and tunneled through Cloudflare.
-
-### Kubernetes
-
-```bash
-# Create namespace and apply resources
-kubectl apply -f k8s/_namespace.yaml
-kubectl apply -f k8s/secrets.yaml
-kubectl apply -f k8s/deployment.yaml
-kubectl apply -f k8s/cluster-admin.yaml
-
-# Apply Flux CD CRDs for GitOps
-kubectl apply -f k8s/flux-crds.yaml
-```
-
-> [!NOTE]
-> The K8s deployment runs only the Cloudflare Tunnel pod. The Nginx + static files stack runs via Docker Compose on the same node. Flux CD CRDs are included for GitOps reconciliation of the manifests.
+GitHub Pages publishes the `docs/` folder of the `main` branch, so pushing to `main` deploys the
+site. The custom domain is set by `docs/CNAME`.
 
 ## Design Tokens
 
