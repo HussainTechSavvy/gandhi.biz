@@ -1,57 +1,116 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Welcome to gandhi.biz. The main domain owned by Gandhi Family.">
-    <title>Welcome to gandhi.biz</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gandhi.biz</title>
+  <meta name="description" content="Welcome to gandhi.biz, the main domain of the Gandhi family.">
+  <link rel="canonical" href="https://www.gandhi.biz/">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f0e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.gandhi.biz/">
+  <meta property="og:title" content="gandhi.biz">
+  <meta property="og:description" content="Welcome to gandhi.biz, the main domain of the Gandhi family.">
+  <link rel="preload" href="fonts/newsreader-roman.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
-
 <body>
-    <main class="container">
-        <h1>Welcome to gandhi.biz</h1>
-        <p class="subtitle">You have reached the main domain.</p>
+  <div class="page">
+    <header class="masthead">
+      <span class="monogram" aria-hidden="true">G</span>
+      <span class="masthead-label">Private family domain</span>
+    </header>
 
-        <div id="quote-container" class="quote-container">
-            <p id="quote-text" class="quote-text">Loading quote...</p>
-            <p id="quote-author" class="quote-author"></p>
-        </div>
+    <main class="welcome">
+      <h1 class="title">
+        <span class="title-kicker">Welcome to</span>
+        <span class="title-name">gandhi<span class="title-tld">.biz</span></span>
+      </h1>
+      <p class="lede">You have reached the main domain.</p>
 
-        <div class="divider"></div>
-        <p class="owner">Owned by Gandhi Family</p>
+      <!-- The quote below is the no-JavaScript default. The script at the
+           end of the page may replace it with another entry from QUOTES. -->
+      <figure class="quote">
+        <blockquote class="quote-text" id="quote-text">
+          <p><span class="line">Home is the place where, when you have to go there,</span> <span class="line">They have to take you in.</span></p>
+        </blockquote>
+        <figcaption class="quote-source" id="quote-source">Robert Frost, <cite class="is-short">“The Death of the Hired Man”</cite> (1914)</figcaption>
+      </figure>
+      <button class="quote-next" id="quote-next" type="button" hidden>Another quotation</button>
     </main>
 
-    <script>
-        const quoteText = document.getElementById('quote-text');
-        const quoteAuthor = document.getElementById('quote-author');
-        const quoteContainer = document.getElementById('quote-container');
+    <footer class="colophon">
+      <p>Owned by the Gandhi family</p>
+    </footer>
+  </div>
 
-        function setQuote(text, author) {
-            quoteText.classList.add('crossfade-out');
-            quoteAuthor.classList.add('crossfade-out');
-            setTimeout(() => {
-                quoteText.textContent = `"${text}"`;
-                quoteAuthor.textContent = `- ${author}`;
-                quoteText.classList.remove('crossfade-out');
-                quoteAuthor.classList.remove('crossfade-out');
-                quoteContainer.classList.add('loaded');
-            }, 200);
-        }
+  <script>
+    // Quotations are kept locally: no third-party requests, and every entry
+    // has been checked word for word against the cited public-domain text.
+    // When adding one, quote it exactly and cite the work it appears in.
+    // `lines` holds verse lines (or a single line of prose); `short` marks
+    // poems and essays, whose titles take quotation marks instead of italics.
+    const QUOTES = [
+      { lines: ['Home is the place where, when you have to go there,', 'They have to take you in.'],
+        author: 'Robert Frost', work: 'The Death of the Hired Man', short: true, year: '1914' },
+      { lines: ['The best way out is always through.'],
+        author: 'Robert Frost', work: 'A Servant to Servants', short: true, year: '1914' },
+      { lines: ['Let life be beautiful like summer flowers and death like autumn leaves.'],
+        author: 'Rabindranath Tagore', work: 'Stray Birds', year: '1916' },
+      { lines: ['There is no wealth but life.'],
+        author: 'John Ruskin', work: 'Unto This Last', year: '1860' },
+      { lines: ['Our life is frittered away by detail.'],
+        author: 'Henry David Thoreau', work: 'Walden', year: '1854' },
+      { lines: ['The effect of true philosophy is, unaffected simplicity and modesty.'],
+        author: 'Marcus Aurelius', work: 'Meditations', note: 'tr. Meric Casaubon' },
+      { lines: ['Your house is your larger body.'],
+        author: 'Kahlil Gibran', work: 'The Prophet', year: '1923' },
+      { lines: ['Trust thyself: every heart vibrates to that iron string.'],
+        author: 'Ralph Waldo Emerson', work: 'Self-Reliance', short: true, year: '1841' }
+    ];
 
-        fetch('https://thequoteshub.com/api/random-quote?format=json')
-            .then(response => response.json())
-            .then(data => setQuote(data.text, data.author))
-            .catch(error => {
-                console.error('Error fetching quote:', error);
-                setQuote('Simplicity is the ultimate sophistication.', 'Leonardo da Vinci');
-            });
-    </script>
+    (function () {
+      const text = document.getElementById('quote-text');
+      const source = document.getElementById('quote-source');
+      const next = document.getElementById('quote-next');
+      let current = 0;
+
+      function render(q) {
+        const p = document.createElement('p');
+        q.lines.forEach(function (line, i) {
+          const span = document.createElement('span');
+          span.className = 'line';
+          span.textContent = line;
+          if (i) p.append(' ');
+          p.append(span);
+        });
+        text.replaceChildren(p);
+
+        const cite = document.createElement('cite');
+        cite.textContent = q.short ? '“' + q.work + '”' : q.work;
+        if (q.short) cite.className = 'is-short';
+        const tail = [q.year, q.note].filter(Boolean).join(', ');
+        source.replaceChildren(q.author + ', ', cite, tail ? ' (' + tail + ')' : '');
+      }
+
+      function pick() {
+        // Never show the same quotation twice in a row.
+        const i = Math.floor(Math.random() * (QUOTES.length - 1));
+        current = i >= current ? i + 1 : i;
+        render(QUOTES[current]);
+      }
+
+      pick();
+      // Announce later changes (from the button), not the initial pick.
+      text.parentElement.setAttribute('aria-live', 'polite');
+      next.hidden = false;
+      next.addEventListener('click', pick);
+    })();
+  </script>
 </body>
-
 </html>

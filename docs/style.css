@@ -1,246 +1,373 @@
-:root {
-    color-scheme: dark;
-    --color-background: #0f0f0f;
-    --color-foreground: #ffffff;
-    --color-foreground-secondary: rgba(255, 255, 255, 0.7);
-    --color-surface: rgba(255, 255, 255, 0.03);
-    --color-border: rgba(255, 255, 255, 0.08);
-    --color-primary: #4facfe;
-    --color-primary-glow: rgba(79, 172, 254, 0.08);
-    --color-accent: #00f2fe;
-    --color-accent-glow: rgba(0, 242, 254, 0.08);
-    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --radius-lg: 24px;
-    --easing: cubic-bezier(0.22, 1, 0.36, 1);
-    --easing-out: cubic-bezier(0, 0, 0.2, 1);
-    --easing-in: cubic-bezier(0.4, 0, 1, 1);
+/* gandhi.biz — a single static page. No build step, no third-party requests.
+   Order: fonts, tokens, base, layout, components, motion. */
+
+/* ---------- Fonts ----------
+   Newsreader (SIL OFL 1.1, see fonts/OFL.txt), self-hosted. Each file is one
+   static instance subset to Latin, so the page needs only two small requests:
+   roman at display size for the title, italic at text size for the quote. */
+
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 340;
+  font-display: swap;
+  src: url("fonts/newsreader-roman.woff2") format("woff2");
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 360;
+  font-display: swap;
+  src: url("fonts/newsreader-italic.woff2") format("woff2");
+}
+
+/* ---------- Tokens ---------- */
+
+:root {
+  color-scheme: light dark;
+
+  /* Warm paper and ink. Text pairs meet WCAG AA (ratios against --paper). */
+  --paper: #f4f0e8;
+  --ink: #1d1b18;          /* 15.1:1 */
+  --ink-muted: #5c564d;    /*  6.4:1 */
+  --accent: #9b4423;       /*  5.7:1 */
+  --rule: #d8d0c2;         /* decorative only */
+
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --step--1: 0.8125rem;
+  --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --step-quote: clamp(1.375rem, 1.05rem + 1.35vw, 2.125rem);
+  --step-title: clamp(3.5rem, 0.5rem + 14.5vw, 7.5rem);
+
+  --gutter: clamp(1.25rem, 0.5rem + 3.5vw, 4rem);
+  --frame: clamp(0.5rem, 0.25rem + 0.8vw, 1rem);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #141311;
+    --ink: #ebe5d9;        /* 14.8:1 */
+    --ink-muted: #a49d91;  /*  6.9:1 */
+    --accent: #d4895a;     /*  6.7:1 */
+    --rule: #34302b;
+  }
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+p,
+figure,
+blockquote {
+  margin: 0;
+}
+
+html {
+  /* 16px up to ~1100px wide, then grows gently so large displays aren't sparse. */
+  font-size: clamp(100%, 75% + 0.36vw, 137.5%);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-    font-family: var(--font-family);
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100dvh;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
+/* A hairline frame inset from the viewport edge, like the border of a card. */
 body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    background:
-        radial-gradient(circle at 15% 50%, var(--color-primary-glow), transparent 25%),
-        radial-gradient(circle at 85% 30%, var(--color-accent-glow), transparent 25%);
-    animation: ambientGlow 12s var(--easing-out) infinite alternate;
+  content: "";
+  position: fixed;
+  inset: var(--frame);
+  border: 1px solid var(--rule);
+  pointer-events: none;
 }
 
-.container {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    padding: 4rem;
-    max-width: 600px;
-    width: 90%;
-    background: var(--color-surface);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-    animation: cardEnter 0.5s var(--easing-out) both;
+::selection {
+  background: var(--accent);
+  color: var(--paper);
 }
 
-.container > * {
-    animation: itemFadeUp 0.5s var(--easing-out) both;
+/* ---------- Layout ---------- */
+
+.page {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(2.5rem, 6vh, 5rem);
+  width: 100%;
+  max-width: 96rem;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: calc(var(--frame) + var(--gutter) * 0.75) calc(var(--frame) + var(--gutter));
 }
 
-h1 {
-    animation-delay: 0.15s;
+.welcome {
+  align-self: center;
+  display: grid;
 }
 
-p.subtitle {
-    animation-delay: 0.25s;
+/* From laptop width up, the title holds the left and the quotation settles
+   into the lower right, so the page reads as a composed spread. */
+@media (min-width: 64rem) {
+  :root {
+    --step-title: clamp(6rem, 0.5rem + 9.6vw, 10.5rem);
+  }
+
+  .welcome {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: clamp(3rem, 6vw, 8rem);
+  }
+
+  .title,
+  .lede {
+    grid-column: 1;
+  }
+
+  .quote {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-self: end;
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+  }
+
+  .quote-next {
+    grid-column: 2;
+    grid-row: 4;
+  }
 }
 
-.quote-container {
-    animation-delay: 0.35s;
+/* ---------- Masthead ---------- */
+
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
-.divider {
-    animation-delay: 0.45s;
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--accent);
+  font-family: var(--serif);
+  font-size: 1.375rem;
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: none;
+  padding-top: 0.0625rem;
 }
 
-.owner {
-    animation-delay: 0.55s;
+/* ---------- Title ---------- */
+
+.title {
+  font-weight: 340;
 }
 
-h1 {
-    font-weight: 700;
-    font-size: 3rem;
-    margin-bottom: 1rem;
-    letter-spacing: -0.04em;
-    color: var(--color-foreground);
-    background: linear-gradient(135deg, #fff 0%, rgba(255, 255, 255, 0.8) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+.title-kicker {
+  display: block;
+  margin-bottom: clamp(0.5rem, 1.5vw, 1.25rem);
+  color: var(--ink-muted);
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
-@supports not (-webkit-background-clip: text) {
-    h1 {
-        -webkit-text-fill-color: var(--color-foreground);
-    }
+.title-name {
+  display: block;
+  font-family: var(--serif);
+  font-size: var(--step-title);
+  font-weight: 340;
+  letter-spacing: -0.025em;
+  line-height: 0.92;
+  /* Optical nudge: align the stem of the "g" with the text below it. */
+  margin-left: -0.04em;
 }
 
-p.subtitle {
-    font-weight: 400;
-    font-size: 1.25rem;
-    color: var(--color-foreground-secondary);
-    letter-spacing: -0.01em;
-    margin-bottom: 2.5rem;
+.title-tld {
+  color: var(--accent);
+  font-style: italic;
+  font-weight: 360;
+  letter-spacing: -0.01em;
 }
 
-.quote-container {
-    margin: 2rem auto;
-    max-width: 80%;
-    min-height: 4.5rem;
-    opacity: 0.9;
-    transition: opacity 0.3s var(--easing-out);
+.lede {
+  max-width: 36ch;
+  text-wrap: balance;
+  margin-top: clamp(1.25rem, 3vw, 2.25rem);
+  color: var(--ink-muted);
 }
 
-.quote-container.loaded {
-    opacity: 1;
+/* ---------- Quotation ---------- */
+
+.quote {
+  margin-top: clamp(3rem, 9vw, 4.5rem);
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--rule);
+  position: relative;
+}
+
+/* A short accent stroke over the hairline marks the start of the quote. */
+.quote::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 2.5rem;
+  border-top: 1px solid var(--accent);
 }
 
 .quote-text {
-    font-style: italic;
-    font-size: 1.1rem;
-    color: var(--color-foreground);
-    margin-bottom: 0.5rem;
-    font-weight: 300;
-    line-height: 1.6;
-    transition: opacity 0.2s var(--easing-out);
+  font-family: var(--serif);
+  font-size: var(--step-quote);
+  font-style: italic;
+  font-weight: 360;
+  line-height: 1.32;
+  max-width: 26em;
+  text-wrap: pretty;
 }
 
-.quote-author {
-    font-size: 0.9rem;
-    color: var(--color-foreground-secondary);
-    font-weight: 500;
-    transition: opacity 0.2s var(--easing-out);
+/* Verse lines: wrapped continuations indent, as in a printed poem. */
+.quote-text .line {
+  display: block;
+  padding-left: 1em;
+  text-indent: -1em;
 }
 
-.quote-text.crossfade-out,
-.quote-author.crossfade-out {
+.quote-text .line:only-child {
+  padding-left: 0;
+  text-indent: 0;
+}
+
+/* Quotation marks hang into the margin so the text keeps a clean left edge. */
+.quote-text .line:first-child::before {
+  content: "“";
+  margin-left: -0.45em;
+  color: var(--accent);
+}
+
+.quote-text .line:last-child::after {
+  content: "”";
+  color: var(--accent);
+}
+
+.quote-source {
+  margin-top: 1rem;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  letter-spacing: 0.01em;
+}
+
+.quote-source::before {
+  content: "— ";
+}
+
+.quote-source cite {
+  font-style: italic;
+}
+
+.quote-source cite.is-short {
+  font-style: normal;
+}
+
+.quote-next {
+  justify-self: start;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  margin-left: -0.5rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: var(--step--1);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+
+.quote-next[hidden] {
+  display: none;
+}
+
+.quote-next:hover {
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+}
+
+.quote-next:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Colophon ---------- */
+
+.colophon {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---------- Motion ----------
+   The masthead and title paint immediately (they are the first and largest
+   paint); the supporting elements then settle in once. Only for people who
+   have not asked for reduced motion; everything is visible without it. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .lede,
+  .quote,
+  .quote-next,
+  .colophon {
+    animation: settle 1s var(--ease) both;
+  }
+
+  .lede { animation-delay: 0.1s; }
+  .quote,
+  .quote-next { animation-delay: 0.25s; }
+  .colophon { animation-delay: 0.4s; }
+}
+
+@keyframes settle {
+  from {
     opacity: 0;
-}
-
-.divider {
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--color-border), transparent);
-    width: 100%;
-    margin: 0 auto 2.5rem auto;
-}
-
-.owner {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--color-foreground-secondary);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    opacity: 0.8;
-}
-
-@keyframes cardEnter {
-    from {
-        opacity: 0;
-        transform: scale(0.96);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-@keyframes itemFadeUp {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes ambientGlow {
-    0% {
-        opacity: 0.7;
-        transform: scale(1) translate(0, 0);
-    }
-    50% {
-        opacity: 1;
-        transform: scale(1.05) translate(2%, -1%);
-    }
-    100% {
-        opacity: 0.8;
-        transform: scale(1.03) translate(-1%, 1%);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-    }
-}
-
-@media (max-width: 768px) {
-    .container {
-        padding: 2.5rem;
-        max-width: 520px;
-    }
-
-    h1 {
-        font-size: 2.5rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .container {
-        padding: 2rem;
-        width: 92%;
-    }
-
-    h1 {
-        font-size: 2.25rem;
-    }
-
-    p.subtitle {
-        font-size: 1.1rem;
-    }
-
-    .quote-container {
-        max-width: 90%;
-    }
-
-    .quote-text {
-        font-size: 1rem;
-    }
+    transform: translateY(0.5rem);
+  }
 }

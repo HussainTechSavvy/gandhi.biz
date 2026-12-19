@@ -1,46 +1,54 @@
 <div align="center">
-  <img src="docs/favicon.svg" width="96" alt="gandhi.biz logo">
+  <img src="docs/favicon.svg" width="96" alt="gandhi.biz monogram">
 
   # gandhi.biz
 
-  *A minimalist welcome page with glassmorphism design and dynamic content*
+  *A quiet, typographic welcome page for the Gandhi family's domain*
 
 </div>
 
-Static landing page for the **gandhi.biz** domain, owned by Gandhi Family. Features a dark-mode glassmorphism aesthetic with animated ambient gradients, staggered entrance animations, and a dynamically fetched quote on every visit.
+Static landing page for **gandhi.biz**. One HTML file, one stylesheet, two self-hosted font
+files. It makes no third-party requests and needs no build step.
 
-## Features
+## Design
 
-- **Glassmorphism UI** — Frosted glass card with backdrop blur, subtle borders, and soft shadow depth
-- **Staggered entrance** — Elements animate in sequence (scale + fade-up) with `cubic-bezier` easing
-- **Ambient glow** — Slow-moving radial gradients behind the card for a living, cinematic feel
-- **Dynamic quotes** — Fetches a random quote on each visit with a crossfade transition, falls back gracefully
-- **Responsive** — Adapts layout and typography across mobile (375px), tablet (768px), and desktop
-- **Reduced motion** — Respects `prefers-reduced-motion` by disabling all animations and transitions
+- **Typographic**: a large serif wordmark, a short line of text and a quotation, set as an
+  editorial spread on wide screens and stacked on narrow ones.
+- **Warm paper and ink**: light and dark palettes that follow the visitor's system setting.
+  Every text colour meets WCAG AA contrast (values are noted in `style.css`).
+- **Quiet motion**: supporting elements fade in once on load. There is no motion when the
+  visitor has asked for reduced motion.
 
-## Tech Stack
+## How it works
 
-| Layer       | Technology                                          |
-|-------------|-----------------------------------------------------|
-| Frontend    | HTML5, CSS3 (Custom Properties), Vanilla JavaScript |
-| Fonts       | [Inter](https://fonts.google.com/specimen/Inter) via Google Fonts |
-| Hosting     | GitHub Pages (`main` → `/docs`) behind Cloudflare  |
+- **Quotations** are stored in the page (`QUOTES` in `docs/index.html`). Each one has been
+  checked word for word against the public-domain text it cites. A script picks one at random
+  before first paint, and the "Another quotation" button cycles through them. Without
+  JavaScript the page shows the Frost quotation written into the HTML, and the button stays
+  hidden. When you add a quotation, copy it exactly from its source and cite the work.
+- **Fonts**: [Newsreader](https://github.com/productiontype/Newsreader) (SIL OFL 1.1, see
+  `docs/fonts/OFL.txt`), self-hosted. Each file is one static instance subset to Latin, about
+  22 KB, so there are no requests to Google Fonts.
 
-## Project Structure
+## Project structure
 
 ```
 .
-├── docs/                    # Published by GitHub Pages
-│   ├── CNAME                # Custom domain
-│   ├── favicon.svg          # Custom "G" logo SVG
-│   ├── index.html           # Main HTML page
-│   └── style.css            # Design tokens + all styles
-├── .editorconfig            # Editor settings
+├── docs/                         # Published by GitHub Pages
+│   ├── CNAME                     # Custom domain (www.gandhi.biz)
+│   ├── favicon.svg               # Serif "G" monogram, drawn from the font's outline
+│   ├── fonts/
+│   │   ├── newsreader-roman.woff2
+│   │   ├── newsreader-italic.woff2
+│   │   └── OFL.txt               # Font licence
+│   ├── index.html                # Page, quotations and the small script
+│   └── style.css                 # Tokens, layout, components, motion
+├── .editorconfig
 ├── LICENSE
 └── README.md
 ```
 
-## Local Development
+## Local development
 
 There is no build step. Serve the static files directly:
 
@@ -48,32 +56,25 @@ There is no build step. Serve the static files directly:
 python3 -m http.server 8080 --directory docs
 ```
 
-Open `http://localhost:8080` in your browser.
+Then open `http://localhost:8080`.
 
 ## Deployment
 
 GitHub Pages publishes the `docs/` folder of the `main` branch, so pushing to `main` deploys the
-site. The custom domain is set by `docs/CNAME`.
+site. The custom domain is set by `docs/CNAME` and served through Cloudflare.
 
-## Design Tokens
+## Regenerating the fonts
 
-The design system is defined as CSS custom properties in `:root`:
+The fonts come from the variable files in
+[google/fonts `ofl/newsreader`](https://github.com/google/fonts/tree/main/ofl/newsreader),
+built with [fontTools](https://github.com/fonttools/fonttools) (`pip install fonttools brotli`):
 
-```css
---color-background:          #0f0f0f
---color-foreground:          #ffffff
---color-foreground-secondary: rgba(255,255,255,0.7)
---color-surface:             rgba(255,255,255,0.03)
---color-border:              rgba(255,255,255,0.08)
---color-primary:             #4facfe          /* Cyan-blue */
---color-accent:              #00f2fe          /* Teal */
---font-family:               'Inter', system-ui, sans-serif
---radius-lg:                 24px
---easing-out:                cubic-bezier(0, 0, 0.2, 1)
+```bash
+U="U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2002-2003,U+2009,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122"
+fonttools varLib.instancer "Newsreader[opsz,wght].ttf" opsz=72 wght=340 -o roman.ttf
+fonttools varLib.instancer "Newsreader-Italic[opsz,wght].ttf" opsz=36 wght=360 -o italic.ttf
+for f in roman italic; do
+  fonttools subset $f.ttf --unicodes="$U" --layout-features="kern,liga,clig,calt,onum,lnum,case" \
+    --no-hinting --desubroutinize --flavor=woff2 --output-file=docs/fonts/newsreader-$f.woff2
+done
 ```
-
-| Token                       | Contrast Ratio |
-|-----------------------------|:-------------:|
-| Foreground on Background    | **21:1** (AAA) |
-| Secondary on Background     | **7.6:1** (AAA) |
-| Surface border on Background| **1.5:1** (decorative) |
